@@ -44,3 +44,7 @@ To run the app itself, see [`docs/agents/convex.md`](docs/agents/convex.md).
 ## About this copy
 
 This is a snapshot of a private repo, taken in December 2026. The code is the same; some example data in the tests was changed, and the commit history and tickets are not included.
+
+## Licence
+
+[MIT](LICENSE).
