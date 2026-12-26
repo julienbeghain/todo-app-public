@@ -1,0 +1,6 @@
+{
+  "name": "scenario-deployment",
+  "private": true,
+  "type": "module",
+  "dependencies": { "convex": "*" }
+}

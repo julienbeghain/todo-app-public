@@ -1,0 +1,41 @@
+{
+  "name": "todo-app",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -H 127.0.0.1 -p 3100",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "vitest run",
+    "scenarios": "node scenario/run.ts",
+    "typecheck": "next typegen && tsc --noEmit"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.4.0",
+    "convex": "^1.51.0",
+    "date-holidays": "3.39.2",
+    "jose": "^6.2.18",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "rrule-temporal": "2.3.0",
+    "temporal-polyfill": "1.0.8",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@edge-runtime/vm": "^5.0.0",
+    "@modelcontextprotocol/client": "^2.4.0",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "convex-test": "^0.0.75",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "typescript": "^5",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  },
+  "packageManager": "pnpm@10.28.0",
+  "type": "module"
+}

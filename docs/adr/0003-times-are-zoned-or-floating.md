@@ -1,0 +1,3 @@
+# Times are stored Zoned or Floating, and the Agent supplies the current zone
+
+The owner often travels between the UK and the continent, and has missed meetings when a calendar showed times in a zone it had not noticed was stale. So every Todo time is stored either Zoned (with the time zone it is anchored to) or Floating (a body-clock habit that keeps its local hour), and the app converts times only to the zone the Agent passes with each request, which the Briefing names on its first line. The server cannot learn the owner's zone itself: MCP carries none, and only the Agent's surface (the laptop clock, the phone) can know it.

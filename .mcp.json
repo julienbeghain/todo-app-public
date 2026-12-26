@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "todo": {
+      "type": "http",
+      "url": "http://localhost:3100/mcp",
+      "headers": { "Authorization": "Bearer ${TODO_APP_TOKEN:-}" }
+    }
+  }
+}

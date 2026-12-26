@@ -1,0 +1,74 @@
+name: deploy
+
+# Puts the Convex functions and the server live (ADR-0007): CI, then `npx convex deploy` to the
+# production deployment, then `fly deploy` on one machine, then a check that the live /mcp refuses a request with no
+# token. A failed step stops the steps after it. The secrets and the variable are listed in docs/agents/deploy.md.
+# In this public copy it only runs by hand: the live app is deployed from a private repo.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deploy at a time. A queued run waits; a deploy is never cancelled half-way.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  check:
+    uses: ./.github/workflows/check.yml
+
+  deploy:
+    needs: check
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      FLY_APP: ${{ vars.FLY_APP }}
+    steps:
+      # A missing setting stops the run before anything is deployed, not between the Convex and Fly.io deploys.
+      - name: Check the deploy settings
+        run: |
+          missing=""
+          [ -n "$FLY_APP" ] || missing="$missing FLY_APP"
+          [ -n "$CONVEX_DEPLOY_KEY" ] || missing="$missing CONVEX_DEPLOY_KEY"
+          [ -n "$FLY_API_TOKEN" ] || missing="$missing FLY_API_TOKEN"
+          if [ -n "$missing" ]; then
+            echo "Set in GitHub Actions:$missing (docs/agents/deploy.md)." >&2
+            exit 1
+          fi
+        env:
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # The deploy key names the production deployment; its AUTH_* and OWNER_ID are set there, not here.
+      - run: npx convex deploy
+        env:
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
+      # superfly/flyctl-actions 1.6
+      - uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1
+      # --ha=false: pending sign-ins live in memory, so the app keeps exactly one machine.
+      - run: flyctl deploy --remote-only --ha=false --app "$FLY_APP"
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      # The lock is on: the live /mcp answers 401 to a request with no token. Another status, or none, fails the run.
+      - name: Check that /mcp answers 401 with no token
+        run: |
+          url="https://$FLY_APP.fly.dev/mcp"
+          for attempt in 1 2 3 4 5 6; do
+            status=$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 10 --request POST "$url" || true)
+            if [ "$status" = 401 ]; then
+              echo "$url answered 401."
+              exit 0
+            fi
+            echo "Attempt $attempt: $url answered $status. Waiting 10 s."
+            sleep 10
+          done
+          echo "$url did not answer 401 to a request with no token." >&2
+          exit 1

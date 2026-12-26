@@ -1,0 +1,14 @@
+node_modules
+.next
+.next-scn
+.git
+.github
+.claude
+.convex
+coverage
+docs
+scenario
+tests
+.env*
+*.log
+.DS_Store
